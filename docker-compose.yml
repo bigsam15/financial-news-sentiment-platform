@@ -1,0 +1,35 @@
+﻿services:
+  database:
+    image: postgres:16
+    container_name: financial-sentiment-db
+    environment:
+      POSTGRES_USER: sentiment_user
+      POSTGRES_PASSWORD: sentiment_password
+      POSTGRES_DB: financial_sentiment
+    ports:
+      - "5432:5432"
+    volumes:
+      - financial_sentiment_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+    container_name: financial-sentiment-backend
+    environment:
+      DATABASE_URL: postgresql+psycopg2://sentiment_user:sentiment_password@database:5432/financial_sentiment
+    ports:
+      - "8000:8000"
+    depends_on:
+      - database
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: financial-sentiment-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  financial_sentiment_data:
